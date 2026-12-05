@@ -1,8 +1,8 @@
 {
  "name": "Gloup! New York",
  "short_name": "Gloup!",
- "description": "Tu es un trou dans le bitume de Manhattan. Avale les taxis, les gratte-ciel, la ville entière. Jeu gratuit, zéro pub.",
- "lang": "fr",
+ "description": "You're a hole in the Manhattan asphalt. Swallow the taxis, the skyscrapers, the whole city. Free to play, zero ads.",
+ "lang": "en",
  "id": "./",
  "start_url": "./",
  "scope": "./",

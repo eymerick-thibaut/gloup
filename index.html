@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Gloup! New York</title><meta name="description" content="Tu es un trou dans le bitume de Manhattan. Avale les taxis, les gratte-ciel, la ville entière. Jeu gratuit, zéro pub."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16181d"><link rel="icon" type="image/png" href="icons/favicon-64.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Gloup!"><meta property="og:type" content="website"><meta property="og:url" content="https://eymerick-thibaut.github.io/gloup/"><meta property="og:title" content="Gloup! New York"><meta property="og:description" content="Tu es un trou dans le bitume de Manhattan. Avale les taxis, les gratte-ciel, la ville entière. Jeu gratuit, zéro pub."><meta property="og:image" content="https://eymerick-thibaut.github.io/gloup/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<title>Gloup! New York</title><meta name="description" content="You're a hole in the Manhattan asphalt. Swallow the taxis, the skyscrapers, the whole city. Free to play, zero ads."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16181d"><link rel="icon" type="image/png" href="icons/favicon-64.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Gloup!"><meta property="og:type" content="website"><meta property="og:url" content="https://eymerick-thibaut.github.io/gloup/"><meta property="og:title" content="Gloup! New York"><meta property="og:description" content="You're a hole in the Manhattan asphalt. Swallow the taxis, the skyscrapers, the whole city. Free to play, zero ads."><meta property="og:image" content="https://eymerick-thibaut.github.io/gloup/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Lilita One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lilita-one.woff2) format('woff2')}@font-face{font-family:'Nunito';font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/nunito.woff2) format('woff2')}</style>
 <style>
 /* VOICE: arcade, insolent, énergie de rue new-yorkaise
@@ -34,6 +34,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .ov{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(180deg,rgba(20,22,28,.1),rgba(20,22,28,.65));overflow-y:auto}
 .ov.on{display:grid}
 .card{width:min(440px,100%);background:var(--card);border-radius:22px;padding:22px;box-shadow:0 8px 0 var(--ink),0 24px 60px rgba(0,0,0,.45);border:3px solid var(--ink)}
+.card{position:relative}.lang{position:absolute;top:16px;right:16px;display:flex;gap:4px}.lang button{min-width:42px;height:34px;border-radius:10px;border:2px solid var(--ink);background:#fff;font:800 13px Nunito,sans-serif;color:var(--ink);cursor:pointer;padding:0 8px}.lang button.on{background:var(--ink);color:#fff}
 h1{font:clamp(48px,15vw,70px)/.92 'Lilita One',sans-serif;margin:0}
 h1 small{display:block;font-size:.4em;color:var(--r);margin-top:4px}
 h2{font:34px/1.05 'Lilita One',sans-serif;margin:0 0 10px;text-wrap:balance}
@@ -60,28 +61,29 @@ button:focus-visible{outline:3px solid var(--r);outline-offset:2px}
 <canvas id="c"></canvas>
 <div class="hud" id="hud" hidden>
  <div class="pill" id="tm">3:00</div><div class="pill" id="sc">0</div><div class="sp"></div>
- <button class="ib" id="mu" aria-label="Son">♪</button><button class="ib" id="pz" aria-label="Pause">II</button>
+ <button class="ib" id="mu" aria-label="Sound" data-ta="snd">♪</button><button class="ib" id="pz" aria-label="Pause">II</button>
 </div>
-<div id="zm" hidden><button class="ib" id="zin" aria-label="Zoomer">+</button><button class="ib" id="zout" aria-label="Dézoomer">−</button></div>
+<div id="zm" hidden><button class="ib" id="zin" aria-label="Zoom in" data-ta="zin">+</button><button class="ib" id="zout" aria-label="Zoom out" data-ta="zout">−</button></div>
 <div id="lv" hidden><b id="lvn">1</b><span><i id="lvb"></i></span></div>
 <div id="rk"></div>
 <div id="msg"></div><div id="fps" style="position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:4;font:800 12px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:8px;display:none"></div><div class="ts top"></div><div class="ts bot"></div>
 <div class="ov on" id="menu"><div class="card">
+ <div class="lang" id="lang" role="group" aria-label="Language"><button data-v="en" class="on" aria-pressed="true">EN</button><button data-v="fr" aria-pressed="false">FR</button></div>
  <h1>Gloup!<small>New York</small></h1>
- <p class="tag">Tu es un trou dans le bitume de Manhattan. Commence par les pigeons et les taxis, finis par l'Empire State Building. Zéro pub, promis.</p>
+ <p class="tag" data-t="tag">You're a hole in the Manhattan asphalt. Start with pigeons and taxis, finish with the Empire State Building. Zero ads, promise.</p>
  <div class="lab">Mode</div>
- <div class="seg" id="mode"><button data-v="bataille" class="on">Bataille<small>Contre 3 trous rivaux</small></button><button data-v="solo">Solo<small>Avaler un max</small></button></div>
- <div class="lab">Carte</div>
- <div class="seg seg3" id="map"><button data-v="down">Downtown<small>Wall St · WTC</small></button><button data-v="mid">Midtown<small>Times Sq · Empire</small></button><button data-v="park">Central Park<small>UWS · UES</small></button><button data-v="north">Uptown<small>Harlem · Bronx</small></button><button data-v="all">Tout New York<small>toute la ville en miniature</small></button></div>
+ <div class="seg" id="mode"><button data-v="bataille" class="on" data-t="bat">Battle<small>vs 3 rival holes</small></button><button data-v="solo" data-t="solo">Solo<small>Swallow all you can</small></button></div>
+ <div class="lab" data-t="lmap">Map</div>
+ <div class="seg seg3" id="map"><button data-v="down">Downtown<small>Wall St · WTC</small></button><button data-v="mid">Midtown<small>Times Sq · Empire</small></button><button data-v="park">Central Park<small>UWS · UES</small></button><button data-v="north">Uptown<small>Harlem · Bronx</small></button><button data-v="all" data-t="all">All New York<small>the whole city in miniature</small></button></div>
  <div class="lab">Style</div>
- <div class="seg" id="sty"><button data-v="lever">Aube</button><button data-v="jour">Jour</button><button data-v="sunset">Couchant</button><button data-v="nuit">Nuit</button><button data-v="noir">Noir</button></div>
- <div class="lab">Durée</div>
+ <div class="seg" id="sty"><button data-v="lever" data-t="s1">Dawn</button><button data-v="jour" data-t="s2">Day</button><button data-v="sunset" data-t="s3">Sunset</button><button data-v="nuit" data-t="s4">Night</button><button data-v="noir">Noir</button></div>
+ <div class="lab" data-t="ldur">Duration</div>
  <div class="seg" id="dur"><button data-v="120">2 min</button><button data-v="180" class="on">3 min</button><button data-v="300">5 min</button></div>
- <button class="go" id="play">Jouer</button>
- <p class="hint">Glisse le doigt n'importe où pour diriger le trou, pince à deux doigts pour zoomer. Au clavier : flèches ou ZQSD, + et − (ou la molette) pour zoomer. Un trou plus gros peut avaler un plus petit. <span id="best"></span></p><button class="go alt" id="inst" hidden>Installer sur l'écran d'accueil</button><p class="hint" id="ios" hidden>Pour l'installer sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ».</p>
+ <button class="go" id="play" data-t="play">Play</button>
+ <p class="hint"><span data-t="hint">Drag anywhere to steer the hole, pinch with two fingers to zoom. Keyboard: arrows or WASD, + and − (or the mouse wheel) to zoom. A bigger hole can swallow a smaller one.</span> <span id="best"></span></p><button class="go alt" id="inst" data-t="inst" hidden>Install on your home screen</button><p class="hint" id="ios" data-t="ios" hidden>To install on iPhone: tap Share, then “Add to Home Screen”.</p>
 </div></div>
-<div class="ov" id="pause"><div class="card"><h2>Pause</h2><button class="go" id="resume">Reprendre</button><button class="go alt" id="quit">Quitter la partie</button></div></div>
-<div class="ov" id="end"><div class="card"><h2 id="et">Temps écoulé !</h2><div class="res" id="res"></div><div class="stat" id="st"></div><button class="go" id="again">Rejouer</button><button class="go alt" id="home">Menu</button></div></div>
+<div class="ov" id="pause"><div class="card"><h2>Pause</h2><button class="go" id="resume" data-t="res">Resume</button><button class="go alt" id="quit" data-t="quit">Quit game</button></div></div>
+<div class="ov" id="end"><div class="card"><h2 id="et">Time's up!</h2><div class="res" id="res"></div><div class="stat" id="st"></div><button class="go" id="again" data-t="again">Play again</button><button class="go alt" id="home">Menu</button></div></div>
 <script>
 {
 const C=document.getElementById('c'),X0=C.getContext('2d'),$=id=>document.getElementById(id);
@@ -111,6 +113,11 @@ let SHC=null,SBQ=1;
 const CARS=['#e63946','#457b9d','#2a9d8f','#f4f1de','#1d3557','#ff7f50','#6a4c93','#222831','#8d99ae','#b23a48'];
 const SHIRT=['#e63946','#457b9d','#f4a261','#2a9d8f','#ffd166','#06d6a0','#118ab2','#ef476f','#8338ec','#ffffff','#333333','#6b705c'];
 const SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'];
+let LANG='en';try{LANG=localStorage.getItem('gloup-lang')||'en'}catch(e){}if(LANG!=='fr')LANG='en';
+const EN=()=>LANG==='en',LG=(en,fr)=>LANG==='en'?en:fr,NUM=n=>n.toLocaleString(EN()?'en-US':'fr-BE');
+const BBE=['ZERO ADS','GLOUP!','NO ADS','I ♥ NY','BIG APPLE','EAT IT ALL','AD-FREE','BROADWAY','HOT DOGS','BLACK HOLE','FREE','LOL'];
+const NMEN={'Pont George-Washington':'George Washington Bridge','Pont de Brooklyn':'Brooklyn Bridge','Pont de Manhattan':'Manhattan Bridge','Pont de Williamsburg':'Williamsburg Bridge','Pont de Queensboro':'Queensboro Bridge','Château du Belvédère':'Belvedere Castle','Fontaine de Bethesda':'Bethesda Fountain','Time Warner (nord)':'Time Warner Center',"Muséum d'histoire naturelle":'Natural History Museum','Cathédrale Saint-Jean-le-Théologien':'Cathedral of St. John the Divine','Sapin du Rockefeller':'Rockefeller Christmas Tree','Cathédrale Saint-Patrick':"St. Patrick's Cathedral","Siège de l'ONU":'UN Headquarters','Assemblée générale':'UN General Assembly','Bibliothèque publique':'Public Library','Arche de Washington Square':'Washington Square Arch','Bourse de New York':'Stock Exchange','Voilier de Seaport':'Seaport tall ship','Terminal du ferry':'Ferry Terminal','Statue de la Liberté':'Statue of Liberty','Phare de Roosevelt Island':'Roosevelt Island Lighthouse'};
+const ONM=o=>EN()&&NMEN[o.nm]||o.nm;
 const BB=['ZÉRO PUB','GLOUP!','SANS PUB','I ♥ NY','BIG APPLE','AVALE TOUT','NO ADS','BROADWAY','HOT DOGS','TROU NOIR','FREE','LOL'];
 const BBC=['#ff2e63','#08d9d6','#ffc21a','#7b2ff7','#00c853','#ff6d00','#2962ff'];
 /* ---------- New York : géographie réelle, compressée façon studio ---------- */
@@ -427,7 +434,7 @@ function gen(){
   for(let i=0;i<xs.length-1;i++){const bx0=xs[i][0]+xs[i][1]/2,bx1=xs[i+1][0]-xs[i+1][1]/2,cx=(bx0+bx1)/2;if(bx1-bx0<24||IZ(cx,cy)||!inM(cx,cy))continue;
    const dk=MD(cx,cy),P=MP(dk==='ues'&&cx>1360?PF.uese:PF[dk]);let hk=1;if(dk==='mid'){hk=1-Math.min(.35,Math.abs(cy-2400)/900)+(Math.abs(cx-1000)<300?.1:0)}
    const made=fillBlock(bx0,by0,bx1,by1,P,inM,hk);
-   if(tsx(cx,cy)||(cx>690&&cx<960&&cy>2300&&cy<2480))for(const o of made)if(ch(.85)){o.bb=pick(BB);o.bc=pick(BBC)}
+   if(tsx(cx,cy)||(cx>690&&cx<960&&cy>2300&&cy<2480))for(const o of made)if(ch(.85)){o.bb=pick(EN()?BBE:BB);o.bc=pick(BBC)}
    if(made.length||P.proj)sidewalks(bx0,by0,bx1,by1,P,inM,s0.maj&&!s1.maj?-1:s1.maj&&!s0.maj?1:0)}}
  // Broadway : comble les dents creuses en biais
  for(let i=0;i<BWP.length-1;i++)frontage(BWP[i],BWP[i+1],13,inM,MD,false);
@@ -751,7 +758,7 @@ const LV=[11,14,18,23,29,36,45,56,70,88,110,140,180,230,300];
 function newHole(name,col,x,y,isMe){return{name,col,x,y,R:R0*SCL,tR:R0*SCL,alive:true,resp:0,inv:1.5,score:0,me:isMe,tx:x,ty:y,th:0,eaten:0}}
 function gain(h,o){h.tR=Math.sqrt(h.tR*h.tR+o.a*GR*(1+40*SCL/h.tR)*(h.me?1:.5));h.score+=o.v;h.eaten++;
  if(h.me){eatV+=o.v;blip(o.s);if(o.v>=4)pops.push({x:h.x+rnd(-h.R*.3,h.R*.3),y:h.y,t:0,s:'+'+o.v})}
- if(o.nm)say(h.me?o.nm+' englouti !':h.name+' a avalé : '+o.nm)}
+ if(o.nm)say(h.me?LG(ONM(o)+' gulped!',o.nm+' englouti !'):LG(h.name+' swallowed '+ONM(o),h.name+' a avalé : '+o.nm))}
 const DU=[];function eatObjs(h,dt){const R=h.R,lim=R*1.7,M9=90*SCL;for(const o of nearList(h.x-R-M9,h.y-R-M9,h.x+R+M9,h.y+R+M9)){if(o.f>=0||o.dead||(SEC.r&&!inB(o.x,o.y)))continue;const dx=o.x-h.x,dy=o.y-h.y,m=R+o.s;if(dx>m||dx<-m||dy>m||dy<-m)continue;const d=Math.hypot(dx,dy);
  const ux=d?-dx/d:1,uy=d?-dy/d:0;
  if(o.s<lim){const inn=R-o.s*.3+1,edge=R*1.45+o.s*.5;if(d<edge)act(o);if(d<inn){o.f=0;o.ho=h;o.fx=o.x;o.fy=o.y;o.fd=.32+.3*o.s/R;o.ln0=o.ln||0;o.lx=ux;o.ly=uy;o.mv=0;o.rx=o.x-h.x;o.ry=o.y-h.y;o.gvx=o.gvy=0;FL.push(o)}
@@ -778,7 +785,7 @@ function step(dt){
   const sp=(125*SCL+h.R*1.25)*(h.me?1:.8);h.x=Math.max(BND[0],Math.min(BND[2],h.x+dx*sp*dt));h.y=Math.max(BND[1],Math.min(BND[3],h.y+dy*sp*dt));eatObjs(h,dt)}
  if(holes.length>1)for(const A of holes)for(const B of holes){if(A===B||!A.alive||!B.alive||B.inv>0||A.R<=B.R*1.2)continue;if(Math.hypot(A.x-B.x,A.y-B.y)<A.R-B.R*.4){
   B.alive=false;B.resp=3;A.tR=Math.sqrt(A.tR*A.tR+B.R*B.R*.8);A.score+=Math.round(B.R*B.R/4)+50;A.eaten++;B.tR=Math.max(R0*SCL,B.tR*.7);
-  if(B.me)say('Avalé par '+A.name+' ! Retour dans 3 s');else if(A.me){say('Tu as avalé '+B.name+' !');blip(60)}}}
+  if(B.me)say(LG('Swallowed by '+A.name+'! Back in 3 s','Avalé par '+A.name+' ! Retour dans 3 s'));else if(A.me){say(LG('You swallowed '+B.name+'!','Tu as avalé '+B.name+' !'));blip(60)}}}
  for(const d of DU){d.t+=dt*1.3;d.x+=d.vx*dt;d.y+=d.vy*dt}for(let i=DU.length-1;i>=0;i--)if(DU[i].t>=1)DU.splice(i,1);
  for(let i=FL.length-1;i>=0;i--)if(FL[i].dead)FL.splice(i,1);
  for(const p of pops)p.t+=dt*1.2;pops=pops.filter(p=>p.t<1);
@@ -793,23 +800,33 @@ function blip(sz){if(mute||!AC)return;const n=AC.currentTime;if(n-lastS<.035)ret
 function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(msgT);msgT=setTimeout(()=>m.style.opacity=0,1900)}
 let hudT=0;
 function hud(){const s=Math.ceil(T),tm=$('tm');tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');tm.classList.toggle('low',T<=10);
- $('sc').textContent=me.score.toLocaleString('fr-BE');
+ $('sc').textContent=NUM(me.score);
  const tr=me.tR/SCL;let i=0;while(i<LV.length-1&&tr>=LV[i+1])i++;$('lvn').textContent=i+1;$('lvb').style.width=(i<LV.length-1?Math.min(100,(tr-LV[i])/(LV[i+1]-LV[i])*100):100)+'%';
  if(mode==='bataille')$('rk').innerHTML=[...holes].sort((a,b)=>b.score-a.score).map(h=>`<div class="${h.me?'me':''}"><em style="background:${h.col}"></em><span>${h.name}</span>${h.score}</div>`).join('');
- else $('rk').innerHTML=`<div class="me"><span>${SEC.lb||SEC.nm} avalé</span>${Math.min(100,Math.floor(eatV/totV*100))} %</div>`}
+ else $('rk').innerHTML=`<div class="me"><span>${SEC.lb||SEC.nm} ${LG('swallowed','avalé')}</span>${Math.min(100,Math.floor(eatV/totV*100))} %</div>`}
 const best=()=>{try{return +localStorage.getItem('gloup-iso2-'+(MAP==='all'?'nyx':MAP)+'-'+mode+'-'+dur)||0}catch(e){return 0}};
-function showBest(){const b=best();$('best').textContent=b?'Record ('+SEC.nm+', '+(mode==='bataille'?'bataille':'solo')+', '+dur/60+' min) : '+b.toLocaleString('fr-BE')+'.':''}
+const SNM=()=>MAP==='all'?LG('All New York','Tout New York'):SEC.nm;
+function showBest(){const b=best();$('best').textContent=b?LG('Best ('+SNM()+', '+(mode==='bataille'?'battle':'solo')+', '+dur/60+' min): '+NUM(b)+'.','Record ('+SNM()+', '+(mode==='bataille'?'bataille':'solo')+', '+dur/60+' min) : '+NUM(b)+'.'):''}
+const TXT={tag:["You're a hole in the Manhattan asphalt. Start with pigeons and taxis, finish with the Empire State Building. Zero ads, promise.","Tu es un trou dans le bitume de Manhattan. Commence par les pigeons et les taxis, finis par l'Empire State Building. Zéro pub, promis."],
+ lmap:['Map','Carte'],ldur:['Duration','Durée'],bat:['Battle<small>vs 3 rival holes</small>','Bataille<small>Contre 3 trous rivaux</small>'],solo:['Solo<small>Swallow all you can</small>','Solo<small>Avaler un max</small>'],
+ all:['All New York<small>the whole city in miniature</small>','Tout New York<small>toute la ville en miniature</small>'],s1:['Dawn','Aube'],s2:['Day','Jour'],s3:['Sunset','Couchant'],s4:['Night','Nuit'],play:['Play','Jouer'],
+ hint:['Drag anywhere to steer the hole, pinch with two fingers to zoom. Keyboard: arrows or WASD, + and − (or the mouse wheel) to zoom. A bigger hole can swallow a smaller one.',"Glisse le doigt n'importe où pour diriger le trou, pince à deux doigts pour zoomer. Au clavier : flèches ou ZQSD, + et − (ou la molette) pour zoomer. Un trou plus gros peut avaler un plus petit."],
+ res:['Resume','Reprendre'],quit:['Quit game','Quitter la partie'],again:['Play again','Rejouer'],snd:['Sound','Son'],zin:['Zoom in','Zoomer'],zout:['Zoom out','Dézoomer'],
+ inst:['Install on your home screen',"Installer sur l'écran d'accueil"],ios:['To install on iPhone: tap Share, then “Add to Home Screen”.','Pour l\'installer sur iPhone : bouton Partager, puis « Sur l\'écran d\'accueil ».']};
+function applyLang(){const i=EN()?0:1;document.documentElement.lang=LANG;for(const e of document.querySelectorAll('[data-t]')){const v=TXT[e.dataset.t];if(v)e.innerHTML=v[i]}for(const e of document.querySelectorAll('[data-ta]')){const v=TXT[e.dataset.ta];if(v)e.setAttribute('aria-label',v[i])}
+ for(const b of $('lang').children){const on=b.dataset.v===LANG;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}if(state==='menu')showBest()}
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===LANG)return;LANG=b.dataset.v;try{localStorage.setItem('gloup-lang',LANG)}catch(_){}applyLang()});
 function ov(id){for(const o of['menu','pause','end'])$(o).classList.toggle('on',o===id)}
 function start(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();
- gen();FL.length=0;holes=[];const P0=SEC.me||[880,2432],BP=SEC.bots||[[820,1060],[1540,2096],[1200,3488]];me=newHole('Toi','#ffc21a',P0[0],P0[1],true);holes.push(me);
+ gen();FL.length=0;holes=[];const P0=SEC.me||[880,2432],BP=SEC.bots||[[820,1060],[1540,2096],[1200,3488]];me=newHole(LG('You','Toi'),'#ffc21a',P0[0],P0[1],true);holes.push(me);
  if(mode==='bataille')holes.push(newHole('Bronx','#e8402f',BP[0][0],BP[0][1],false),newHole('Queens','#3aa3ff',BP[1][0],BP[1][1],false),newHole('Brooklyn','#2ecc71',BP[2][0],BP[2][1],false));
- T=dur;eatV=0;pops=[];cam.x=me.x;cam.y=me.y;cam.s=Math.min(W,H)/(280*SCL);state='play';ov(null);$('hud').hidden=false;$('lv').hidden=false;$('zm').hidden=false;hud();say('Avale tout !')}
+ T=dur;eatV=0;pops=[];cam.x=me.x;cam.y=me.y;cam.s=Math.min(W,H)/(280*SCL);state='play';ov(null);$('hud').hidden=false;$('lv').hidden=false;$('zm').hidden=false;hud();say(LG('Swallow it all!','Avale tout !'))}
 function end(){state='end';ptr=null;$('hud').hidden=true;$('lv').hidden=true;$('zm').hidden=true;$('rk').innerHTML='';
  const rk=[...holes].sort((a,b)=>b.score-a.score),pos=rk.indexOf(me)+1,b=best(),rec=me.score>b;
  if(rec)try{localStorage.setItem('gloup-iso2-'+(MAP==='all'?'nyx':MAP)+'-'+mode+'-'+dur,me.score)}catch(e){}
- $('et').textContent=mode==='bataille'?(pos===1?'Roi '+SEC.de+' !':pos+'e place. '+(SEC.lb||SEC.nm)+' résiste.'):(rec?'Nouveau record !':'Temps écoulé !');
- $('res').innerHTML=mode==='bataille'?rk.map((h,i)=>`<div class="${h.me?'me':''}"><span>${i+1}. ${h.name}</span><span>${h.score.toLocaleString('fr-BE')}</span></div>`).join(''):'';
- $('st').innerHTML=`<div>Score<b>${me.score.toLocaleString('fr-BE')}</b></div><div>Record<b>${Math.max(b,me.score).toLocaleString('fr-BE')}</b></div><div>${SEC.lb||SEC.nm} avalé<b>${Math.min(100,Math.floor(eatV/totV*100))} %</b></div><div>Objets avalés<b>${me.eaten}</b></div>`;
+ const LBN=SEC.lb||SEC.nm;$('et').textContent=mode==='bataille'?(pos===1?LG('King of '+LBN+'!','Roi '+SEC.de+' !'):LG((pos===2?'2nd':pos===3?'3rd':pos+'th')+' place. '+LBN+' holds out.',pos+'e place. '+LBN+' résiste.')):(rec?LG('New record!','Nouveau record !'):LG("Time's up!",'Temps écoulé !'));
+ $('res').innerHTML=mode==='bataille'?rk.map((h,i)=>`<div class="${h.me?'me':''}"><span>${i+1}. ${h.name}</span><span>${NUM(h.score)}</span></div>`).join(''):'';
+ $('st').innerHTML=`<div>Score<b>${NUM(me.score)}</b></div><div>${LG('Best','Record')}<b>${NUM(Math.max(b,me.score))}</b></div><div>${LBN} ${LG('swallowed','avalé')}<b>${Math.min(100,Math.floor(eatV/totV*100))} %</b></div><div>${LG('Objects swallowed','Objets avalés')}<b>${me.eaten}</b></div>`;
  ov('end')}
 function toMenu(){state='menu';$('hud').hidden=true;$('lv').hidden=true;$('zm').hidden=true;$('rk').innerHTML='';holes=[];FL.length=0;gen();showBest();ov('menu')}
 for(const id of['mode','dur'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.classList.toggle('on',x===b);if(id==='mode')mode=b.dataset.v;else dur=+b.dataset.v;showBest()});
@@ -828,7 +845,7 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;if(state==='play')$('pz').onclick()});
 let last=performance.now();
 let FA=0,FN=0,FSH=false,FLO=0,FHI=0;
-function perf(rdt){FA+=rdt;FN++;if(FA<1)return;const fps=FN/FA;FA=0;FN=0;if(FSH)$('fps').textContent=Math.round(fps)+' i/s · '+Math.round(RSF*100)+'%';
+function perf(rdt){FA+=rdt;FN++;if(FA<1)return;const fps=FN/FA;FA=0;FN=0;if(FSH)$('fps').textContent=Math.round(fps)+(EN()?' fps · ':' i/s · ')+Math.round(RSF*100)+'%';
  if(state==='pause'){FLO=FHI=0;return}if(fps<40){FLO++;FHI=0}else if(fps>55){FHI++;FLO=0}else{FLO=FHI=0}
  if(FLO>=1&&RSF>.55){RSF=Math.max(.55,RSF*.85);FLO=0;rs()}else if(FHI>=3&&RSF<1){RSF=Math.min(1,RSF/.85);FHI=0;rs()}}
 function loop(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;TT+=dt;perf(rdt);
@@ -839,7 +856,7 @@ function applySty(x){setFlags(x);SM.clear();WPC.clear();CHK.clear();CHX=0;for(co
 for(const b of $('map').children)b.classList.toggle('on',b.dataset.v===MAP);$('map').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===MAP)return;setSec(b.dataset.v);for(const x of $('map').children)x.classList.toggle('on',x===b);gen();showBest()});
 applySty(STY);$('sty').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===STY)return;applySty(b.dataset.v);gen();showBest()});
 window.__h=()=>me;window.__d={cam,n:()=>O.length,st:v=>{state=v;for(const o of['menu','pause','end'])$(o).classList.remove('on')},objs:()=>O};window.__s=(x,y)=>[IM[0]*x+IM[2]*y,IM[1]*x+IM[3]*y];window.__g=()=>holes.map(h=>[h.name,Math.round(h.tR),h.score,h.eaten]);
-gen();showBest();requestAnimationFrame(loop);
+gen();applyLang();requestAnimationFrame(loop);
 try{document.fonts.addEventListener('loadingdone',()=>{for(const l of LB)l.ck=0})}catch(e){}
 }
 </script>
