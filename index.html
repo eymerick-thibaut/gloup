@@ -115,7 +115,7 @@ function spiInit(){if(MAP!=='all')return null;const B=BND,c=O.filter(o=>o.k==='b
  const RF=[];for(const o of c){if(RF.every(q=>Math.hypot(q.x-o.x,q.y-o.y)>100))RF.push(o);if(RF.length>=60)break}if(RF.length<6)return null;
  const st=RF.filter(o=>o.x>2700);return{RF,b:pick((st.length>3?st:RF).slice(0,8)),st:0,esc:3,t:0,nx:rnd(6,10),face:1,seen:0,k:0}}
 const spiP=b=>[b.x+b.w/2-2.5,b.y+b.d/2-2.5,b.h];
-const spiThr=(b,m)=>holes.some(h=>h.alive&&b.s<h.R*1.7&&Math.hypot(h.x-b.x,h.y-b.y)<h.R*1.45+b.s*.5+m*SCL);
+const spiThr=(b,m,mo)=>holes.some(h=>h.alive&&(!mo||h.me)&&b.s<h.R*1.7&&Math.hypot(h.x-b.x,h.y-b.y)<h.R*1.45+b.s*.5+m*SCL);
 function spiGo(S,lo,hi,flee){const b=S.b;let best=null,bs=-1;for(const o of S.RF){if(o===b||o.dead||o.f>=0)continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<lo||d>hi||spiThr(o,flee?150:40))continue;let m=1e9;for(const h of holes)if(h.alive)m=Math.min(m,Math.hypot(h.x-o.x,h.y-o.y));const sc=flee?m:Math.random();if(sc>bs){bs=sc;best=o}}
  if(!best)return false;const a=spiP(b),z=spiP(best);S.A=a;S.Z=z;S.to=best;S.st=1;S.k=0;S.dur=.7+d2(a,z)/700;S.face=(IM[0]*(z[0]-a[0])+IM[2]*(z[1]-a[1]))<0?-1:1;
  if(state==='play'){const p=Pt(a[0],a[1],a[2]+8);pops.push({x:p[0],y:p[1],t:0,s:'thwip!'})}return true}
@@ -126,7 +126,9 @@ function spiStep(dt){const S=SPI;if(!S||S.st===9)return;S.t+=dt;
  if(me&&me.alive){const dx=me.x-P[0],dy=me.y-P[1],dd=Math.hypot(dx,dy);if(dd<1400){const u=IM[0]*dx+IM[2]*dy;if(Math.abs(u)>8)S.face=u<0?-1:1}
   if(!S.seen&&dd<600){S.seen=1;say(NOIR?LG('Wait… a masked guy in black on that roof?','Attends… un type masqué tout en noir sur ce toit ?'):LG('Wait… a guy in red pajamas on that roof?','Attends… un type en pyjama rouge sur ce toit ?'))}}
  const gone=b.dead||b.f>=0;
- if(gone||spiThr(b,70)){if(S.esc>0&&(spiGo(S,140,520,1)||spiGo(S,60,1400,1))){S.esc--;return}
+ /* il ne réagit qu'au trou du joueur : si un rival avale son immeuble, il change de toit sans perdre de fuite */
+ if(gone&&b.ho&&!b.ho.me&&(spiGo(S,60,1400,1)||spiGo(S,0,1e9,1)))return;
+ if(gone||spiThr(b,70,1)){if(S.esc>0&&(spiGo(S,140,520,1)||spiGo(S,60,1400,1))){S.esc--;return}
   if(gone){S.st=9;const h=b.ho||me;if(!h)return;h.score+=1000;const p=Pt(P[0],P[1],P[2]);
    if(h.me){pops.push({x:p[0],y:p[1],t:0,s:'+1000'});blip(30);say(LG('Your friendly neighborhood hero: gulped!','Ton sympathique voisin : englouti !'))}
    else say(LG(h.name+' gulped your friendly neighbor!',h.name+' a avalé ton sympathique voisin !'))}return}
@@ -901,7 +903,7 @@ function loop(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;TT+=d
 function applySty(x){setFlags(x);SM.clear();WPC.clear();CHK.clear();CHX=0;for(const o of SPC.keys())o.spc=null;SPC.clear();SPX=0;document.body.classList.toggle('mq',MQ);for(const b of $('sty').children)b.classList.toggle('on',b.dataset.v===x);try{localStorage.setItem('gloup-style',x)}catch(e){}}
 for(const b of $('map').children)b.classList.toggle('on',b.dataset.v===MAP);$('map').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===MAP)return;setSec(b.dataset.v);for(const x of $('map').children)x.classList.toggle('on',x===b);gen();showBest()});
 applySty(STY);$('sty').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===STY)return;applySty(b.dataset.v);gen();showBest()});
-window.__h=()=>me;window.__d={spi:()=>SPI,bnd:()=>BND,tot:()=>[eatV,totV],cam,n:()=>O.length,st:v=>{state=v;for(const o of['menu','pause','end'])$(o).classList.remove('on')},objs:()=>O};window.__s=(x,y)=>[IM[0]*x+IM[2]*y,IM[1]*x+IM[3]*y];window.__g=()=>holes.map(h=>[h.name,Math.round(h.tR),h.score,h.eaten]);
+window.__h=()=>me;window.__d={hl:()=>holes,spi:()=>SPI,bnd:()=>BND,tot:()=>[eatV,totV],cam,n:()=>O.length,st:v=>{state=v;for(const o of['menu','pause','end'])$(o).classList.remove('on')},objs:()=>O};window.__s=(x,y)=>[IM[0]*x+IM[2]*y,IM[1]*x+IM[3]*y];window.__g=()=>holes.map(h=>[h.name,Math.round(h.tR),h.score,h.eaten]);
 gen();applyLang();requestAnimationFrame(loop);
 try{document.fonts.addEventListener('loadingdone',()=>{for(const l of LB)l.ck=0})}catch(e){}
 }
